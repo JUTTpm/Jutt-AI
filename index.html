@@ -1,0 +1,501 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jutt AI</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Inter, "Segoe UI", sans-serif;
+    color: #f2f4fa;
+    background: #090b12;
+    min-height: 100vh;
+}
+
+.app {
+    display: flex;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+.sidebar {
+    width: 250px;
+    flex-shrink: 0;
+    background: #10121b;
+    border-right: 1px solid #242536;
+    padding: 25px 18px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 42px;
+}
+
+.logo {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    font-size: 24px;
+    background: linear-gradient(135deg,#24c997,#6666e8);
+    box-shadow: 0 0 25px #24c99730;
+}
+
+.brand h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.brand small {
+    color: #85899f;
+    font-size: 11px;
+}
+
+.side-label {
+    color: #73788d;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    margin: 22px 10px 12px;
+}
+
+.side-item {
+    padding: 12px;
+    border-radius: 11px;
+    color: #b7bacb;
+    font-size: 13px;
+    background: #1b1d2a;
+}
+
+.side-item span {
+    margin-right: 9px;
+}
+
+.side-info {
+    position: absolute;
+    bottom: 25px;
+    color: #777c91;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    position: relative;
+    background:
+        radial-gradient(ellipse at 75% 10%, #25205255, transparent 35%),
+        radial-gradient(ellipse at 20% 80%, #12664b22, transparent 40%),
+        #0b0d15;
+}
+
+.topbar {
+    height: 70px;
+    flex-shrink: 0;
+    padding: 0 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #252536;
+    background: #10121a88;
+    backdrop-filter: blur(15px);
+}
+
+.topbar-title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.status {
+    color: #59d9a6;
+    font-size: 12px;
+}
+
+#chat {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 35px 25px;
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.welcome {
+    margin: auto 0;
+    text-align: center;
+    padding: 30px 10px;
+}
+
+.welcome-icon {
+    width: 75px;
+    height: 75px;
+    border-radius: 25px;
+    margin: 0 auto 24px;
+    display: grid;
+    place-items: center;
+    font-size: 38px;
+    background: linear-gradient(135deg,#24c997,#6967e9);
+    box-shadow: 0 0 60px #24c99730;
+}
+
+.welcome h1 {
+    font-size: clamp(27px,4vw,38px);
+    margin: 0 0 12px;
+    background: linear-gradient(90deg,#65e4ba,#aaa1ff);
+    background-clip: text;
+    color: transparent;
+}
+
+.welcome p {
+    color: #9296aa;
+    font-size: 14px;
+}
+
+.suggestions {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 12px;
+    max-width: 540px;
+    margin: 30px auto 0;
+}
+
+.suggestion {
+    text-align: left;
+    padding: 15px;
+    border: 1px solid #303147;
+    background: #171927;
+    color: #d9dbea;
+    border-radius: 14px;
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 1.6;
+    transition: .2s;
+}
+
+.suggestion:hover {
+    border-color: #35b995;
+    background: #202438;
+}
+
+.message {
+    max-width: 78%;
+    padding: 15px 18px;
+    font-size: 14px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    animation: appear .2s ease;
+}
+
+.user {
+    align-self: flex-end;
+    color: white;
+    background: linear-gradient(135deg,#245e72,#3659a2);
+    border-radius: 19px 19px 5px 19px;
+}
+
+.assistant {
+    align-self: flex-start;
+    color: #e4e5f0;
+    background: #1b1d2b;
+    border: 1px solid #303144;
+    border-radius: 19px 19px 19px 5px;
+}
+
+.typing {
+    color: #a9adc0;
+}
+
+.composer-area {
+    width: 100%;
+    max-width: 900px;
+    padding: 15px 25px 25px;
+    margin: 0 auto;
+}
+
+.composer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 10px 9px 19px;
+    border: 1px solid #37384e;
+    border-radius: 19px;
+    background: #181a29;
+    box-shadow: 0 12px 45px #0005;
+    transition: .2s;
+}
+
+.composer:focus-within {
+    border-color: #32bd97;
+    box-shadow: 0 0 25px #32bd9715;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    color: white;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    padding: 12px 0;
+}
+
+input::placeholder {
+    color: #777c93;
+}
+
+.send {
+    border: none;
+    border-radius: 13px;
+    width: 45px;
+    height: 43px;
+    color: white;
+    font-size: 19px;
+    background: linear-gradient(135deg,#20b989,#566de0);
+    cursor: pointer;
+}
+
+.send:disabled {
+    opacity: .4;
+}
+
+.note {
+    text-align: center;
+    color: #6f7389;
+    font-size: 10px;
+    margin-top: 13px;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(7px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media(max-width:700px) {
+    .sidebar { display: none; }
+    .topbar { padding: 0 17px; }
+    #chat { padding: 20px 14px; }
+    .composer-area { padding: 10px 12px 18px; }
+    .message { max-width: 91%; }
+    .suggestions { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<aside class="sidebar">
+    <div class="brand">
+        <div class="logo">✦</div>
+        <div>
+            <h2>Jutt AI</h2>
+            <small>Kişisel yapay zekân</small>
+        </div>
+    </div>
+
+    <div class="side-label">Çalışma alanı</div>
+    <div class="side-item"><span>✦</span> Yeni sohbet</div>
+
+    <div class="side-label">Sistem</div>
+    <div class="side-item"><span>◉</span> Yerel yapay zekâ</div>
+
+    <div class="side-info">
+        Jutt AI 1.2<br>
+        Bilgisayarında çalışıyor<br>
+        Verilerin yerel veritabanında
+    </div>
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <div class="topbar-title">Sohbet</div>
+        <div class="status">● Yerel sistem</div>
+    </header>
+
+    <div id="chat">
+
+        <div class="welcome" id="welcome">
+            <div class="welcome-icon">✦</div>
+            <h1>Selam, ben Jutt AI.</h1>
+            <p>Buradayım. Ne konuşmak istersin?</p>
+
+            <div class="suggestions">
+                <button class="suggestion"
+                onclick="usePrompt('Bugün biraz sohbet edelim.')">
+                    💬 Biraz sohbet edelim
+                </button>
+
+                <button class="suggestion"
+                onclick="usePrompt('Bana güzel bir espri anlat.')">
+                    ✨ Bana bir espri anlat
+                </button>
+
+                <button class="suggestion"
+                onclick="usePrompt('Bugün için yaratıcı bir fikir bulalım.')">
+                    💡 Bir fikir bulalım
+                </button>
+
+                <button class="suggestion"
+                onclick="usePrompt('Aklımda bir konu var, seninle konuşmak istiyorum.')">
+                    🌙 İçimdekileri konuşalım
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="composer-area">
+        <div class="composer">
+            <input id="message"
+            placeholder="Jutt AI ile konuş..."
+            autocomplete="off">
+
+            <button class="send" id="send"
+            onclick="sendMessage()">➤</button>
+        </div>
+
+        <div class="note">
+            Jutt AI · Yerel yapay zekâ · Özel sohbet alanın
+        </div>
+    </div>
+
+</main>
+</div>
+
+<script>
+
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
+const sendButton = document.getElementById("send");
+
+function removeWelcome() {
+    const welcome = document.getElementById("welcome");
+    if (welcome) welcome.remove();
+}
+
+function addMessage(role, content) {
+    removeWelcome();
+
+    const div = document.createElement("div");
+    div.className = "message " + role;
+    div.textContent = content;
+
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+
+    return div;
+}
+
+function usePrompt(text) {
+    input.value = text;
+    input.focus();
+}
+
+async function loadHistory() {
+    try {
+        const response = await fetch("/history");
+        const messages = await response.json();
+
+        if (messages.length > 0) {
+            removeWelcome();
+
+            messages.forEach(message => {
+                addMessage(message.role, message.content);
+            });
+        }
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+async function sendMessage() {
+
+    const message = input.value.trim();
+
+    if (!message || sendButton.disabled) return;
+
+    addMessage("user", message);
+
+    input.value = "";
+    sendButton.disabled = true;
+
+    const waiting = addMessage("assistant", "Jutt AI yazıyor...");
+    waiting.classList.add("typing");
+
+    try {
+
+        const response = await fetch("/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ message })
+        });
+
+        if (!response.ok || !response.body) {
+            throw new Error("Sunucu hatası");
+        }
+
+        waiting.textContent = "";
+        waiting.classList.remove("typing");
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+
+        while (true) {
+
+            const { value, done } = await reader.read();
+
+            if (done) break;
+
+            waiting.textContent += decoder.decode(value, {
+                stream: true
+            });
+
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        waiting.textContent += decoder.decode();
+
+    } catch (error) {
+
+        waiting.textContent =
+            "Jutt AI şu anda cevap veremiyor. Ollama bağlantısını kontrol edelim.";
+
+        console.error(error);
+
+    } finally {
+        sendButton.disabled = false;
+        input.focus();
+        chat.scrollTop = chat.scrollHeight;
+    }
+}
+
+input.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") sendMessage();
+});
+
+loadHistory();
+
+</script>
+
+</body>
+</html>
